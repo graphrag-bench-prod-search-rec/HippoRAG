@@ -406,7 +406,8 @@ class HippoRAG:
 
         retrieval_results = []
 
-        for q_idx, query in tqdm(enumerate(queries), desc="Retrieving", total=len(queries)):
+        for q_idx, query in tqdm(enumerate(queries), desc="Retrieving", total=len(queries),
+                                  disable=len(queries) == 1):
             rerank_start = time.time()
             query_fact_scores = self.get_fact_scores(query)
             top_k_fact_indices, top_k_facts, rerank_log = self.rerank_facts(query, query_fact_scores)
@@ -565,7 +566,8 @@ class HippoRAG:
 
         retrieval_results = []
 
-        for q_idx, query in tqdm(enumerate(queries), desc="Retrieving", total=len(queries)):
+        for q_idx, query in tqdm(enumerate(queries), desc="Retrieving", total=len(queries),
+                                  disable=len(queries) == 1):
             logger.info('No facts found after reranking, return DPR results')
             sorted_doc_ids, sorted_doc_scores = self.dense_passage_retrieval(query)
 
