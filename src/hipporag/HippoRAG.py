@@ -406,7 +406,8 @@ class HippoRAG:
 
         retrieval_results = []
 
-        for q_idx, query in tqdm(enumerate(queries), desc="Retrieving", total=len(queries)):
+        for q_idx, query in tqdm(enumerate(queries), desc="Retrieving", total=len(queries),
+                                  disable=len(queries) == 1):
             rerank_start = time.time()
             query_fact_scores = self.get_fact_scores(query)
             top_k_fact_indices, top_k_facts, rerank_log = self.rerank_facts(query, query_fact_scores)
@@ -565,7 +566,8 @@ class HippoRAG:
 
         retrieval_results = []
 
-        for q_idx, query in tqdm(enumerate(queries), desc="Retrieving", total=len(queries)):
+        for q_idx, query in tqdm(enumerate(queries), desc="Retrieving", total=len(queries),
+                                  disable=len(queries) == 1):
             logger.info('No facts found after reranking, return DPR results')
             sorted_doc_ids, sorted_doc_scores = self.dense_passage_retrieval(query)
 
@@ -1468,7 +1470,14 @@ class HippoRAG:
 
                 phrases_and_ids.add((phrase, phrase_id))
 
-        phrase_weights /= number_of_occurs
+        # Fix: only divide where number_of_occurs > 0 to avoid RuntimeWarning.
+        # Positions with 0 occurrences are never read (not in phrases_and_ids)
+        # so the out value there is irrelevant.
+        import numpy as _np_fix
+        phrase_weights = _np_fix.divide(
+            phrase_weights, number_of_occurs,
+            out=_np_fix.zeros_like(phrase_weights),
+            where=number_of_occurs > 0)
 
         for phrase, phrase_id in phrases_and_ids:
             if phrase not in phrase_scores:
